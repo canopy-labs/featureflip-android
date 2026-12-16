@@ -1,5 +1,5 @@
 plugins {
-    kotlin("jvm") version "2.4.21"
+    kotlin("jvm") version "2.5.0"
     `java-library`
     `maven-publish`
     signing
@@ -7,7 +7,7 @@ plugins {
 }
 
 group = "io.featureflip"
-version = "3.5.5"
+version = "3.5.6"
 
 java {
     toolchain {
@@ -22,7 +22,9 @@ repositories {
 }
 
 dependencies {
-    implementation("com.squareup.okhttp3:okhttp:5.5.1")
+    // `api`: `FeatureflipClient.get` takes an okhttp3 `Call.Factory`, so consumers compile
+    // against it. Kotlin 2.5 warns at every call site that cannot see the type.
+    api("com.squareup.okhttp3:okhttp:5.5.1")
     implementation("com.squareup.okhttp3:okhttp-sse:5.5.1")
     implementation("com.fasterxml.jackson.core:jackson-databind:2.23.0")
     implementation("com.fasterxml.jackson.module:jackson-module-kotlin:2.23.0")
@@ -47,7 +49,7 @@ tasks.test {
 
 // Read-path timing (#3545): repeat boolVariation, read reporting on vs off. Not part
 // of `test` or `build`. Run: ./gradlew benchmark
-val benchmark by tasks.registering(Test::class) {
+tasks.register<Test>("benchmark") {
     description = "Times the flag read path with read reporting on vs off (manual, not a CI gate)."
     group = "verification"
     testClassesDirs = sourceSets.test.get().output.classesDirs
@@ -60,7 +62,7 @@ val benchmark by tasks.registering(Test::class) {
 // The SDK reports its version in the User-Agent (#4141). publish-android-sdk.yml seds the
 // `version` above from the release tag, so generating SDK_VERSION from it keeps the two
 // in step instead of duplicating it in source, where it would drift (#2141).
-val generateSdkVersion by tasks.registering {
+val generateSdkVersion = tasks.register("generateSdkVersion") {
     val sdkVersion = project.version.toString()
     val outDir = layout.buildDirectory.dir("generated/sdkVersion")
     inputs.property("version", sdkVersion)

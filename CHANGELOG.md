@@ -1,5 +1,11 @@
 # Changelog
 
+## 3.5.6 — 2026-12-16
+
+### Fixed
+
+- okhttp is now published as a compile-scope (`api`) dependency rather than runtime-only. `FeatureflipClient.get` takes an okhttp `Call.Factory`, so apps calling it need the type on their compile classpath. Without it, Kotlin 2.5 warns at every call site that relies on that parameter's default, and a build with `allWarningsAsErrors` fails. Apps no longer have to add okhttp themselves to compile against the SDK.
+
 ## 3.5.5 — 2026-11-16
 
 ### Security

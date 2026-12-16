@@ -1,6 +1,7 @@
 package dev.featureflip.android
 
 import java.io.BufferedReader
+import java.io.IOException
 import java.io.InputStreamReader
 import java.net.InetAddress
 import java.net.ServerSocket
@@ -99,7 +100,12 @@ internal class HeldOpenStreamServer(private val flagsJson: String) : AutoCloseab
 
     override fun close() {
         running.set(false)
-        streams.forEach { runCatching { it.socket.close() } }
+        streams.forEach {
+            try {
+                it.socket.close()
+            } catch (_: IOException) {
+            }
+        }
         socket.close()
     }
 }
